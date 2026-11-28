@@ -2,7 +2,7 @@
 
 基于沁恒 CH584F（RISC-V）和 400x300 墨水屏的最小可运行工程。开机读取板载温湿度传感器，每 10 秒唤醒采样并刷新屏幕，显示温度、湿度和运行毫秒数。BOOT 按键可立即唤醒并刷新。
 
-这是给二次开发用的地基，不是完整产品。BLE 静态库保留在工程里，但固件不初始化射频、不广播、不建 GATT，只使用库的 TMOS 调度器和系统时钟。想恢复蓝牙功能时，参考完整项目重新接入。
+这是给二次开发用的 BSP，不是完整产品。完整产品支持蓝牙，本工程把蓝牙部分留白，没有启用，留给大家自行接入。BLE 静态库保留在工程里，提供 TMOS 调度器和系统时钟；要用蓝牙时按文末的入口自行开启。
 
 ## 硬件
 
@@ -19,7 +19,7 @@
 - `LIB/ssd1619a/`：墨水屏控制器驱动
 - `LIB/u8g2/`：图形库和字体
 - `LIB/lwbtn/`：按键消抖和多击识别
-- `LIB/libCH58xBLE_PERI.a`：BLE 静态库，仅作调度和时钟底座
+- `LIB/libCH58xBLE_PERI.a`：BLE 静态库，当前用作调度和时钟底座，蓝牙功能留白未启用
 - `StdPeriphDriver/`、`RVMSIS/`、`Startup/`、`Ld/`：芯片 SDK 与启动文件
 
 ## 编译
@@ -57,4 +57,4 @@ done
 
 ## 二次开发入口
 
-从 `src/Main.c` 开始。要恢复蓝牙，把完整项目里的 `AppProtocol.c`、`AppCommunication.c`、`peripheral.c`、`BleTransport.c`、`BleWindow.c` 及相关头文件搬回，在 `main()` 里调用 `GAPRole_PeripheralInit()` 和 `Peripheral_Init()`，并恢复协议任务。
+从 `src/Main.c` 开始。要启用留白的蓝牙功能，把完整项目里的 `AppProtocol.c`、`AppCommunication.c`、`peripheral.c`、`BleTransport.c`、`BleWindow.c` 及相关头文件搬回，在 `main()` 里调用 `GAPRole_PeripheralInit()` 和 `Peripheral_Init()`，并恢复协议任务。
