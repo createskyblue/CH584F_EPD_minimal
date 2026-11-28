@@ -90,7 +90,4 @@ void Board_Init(void)
 #endif
 }
 
-void Board_CheckClock(void)
-{
-}
 

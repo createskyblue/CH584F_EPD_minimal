@@ -4,7 +4,6 @@
 #include <stdint.h>
 
 void Board_Init(void);
-void Board_CheckClock(void);
 void Board_SetActiveClock(uint8_t active);
 uint32_t Board_ElapsedMs(uint32_t start_clock);
 uint32_t Board_UptimeMs(void);

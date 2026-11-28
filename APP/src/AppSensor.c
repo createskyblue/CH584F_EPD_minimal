@@ -80,7 +80,6 @@ uint8_t AppSensor_Step(uint32_t *sensor_result, sensor_sample_t *sample)
     }
     if (s_sensor_state == SENSOR_STATE_IDLE) {
         s_sensor_started = now;
-        Board_SetActiveClock(1u);
         if (s_sensor_kind == SENSOR_SHT40) {
             result = SHT40_StartMeasurement(&s_sht40);
             if (result != SHT40_OK) {

@@ -25,7 +25,6 @@
 __attribute__((aligned(4))) uint32_t MEM_BUF[BLE_MEMHEAP_SIZE / 4];
 
 #define TICK_PERIOD_MS     10000u
-#define REFRESH_TIMEOUT_MS 5000u
 #define TICK_EVT           0x0001u
 
 /* 应用状态集中在一个对象里，不再散落成一堆 static 变量。
@@ -37,7 +36,6 @@ typedef struct {
     uint8_t sample_active;           /* 采样状态机：1 = 正在转换 */
     uint8_t refresh_busy;            /* 刷屏状态机：1 = 作业未结束 */
     uint8_t display_pending;         /* 有新数据要画到屏幕 */
-    uint32_t refresh_start;          /* 刷屏超时起点 */
     uint8_t last_valid;
     int16_t temperature_tenths;
     int16_t humidity_tenths;
@@ -70,7 +68,6 @@ int main(void)
     Board_Init();
     CH58x_BLEInit();   /* 只初始化 TMOS 和时钟，不开蓝牙功能 */
     HAL_Init();
-    Board_CheckClock();
 
     AppSensor_Init();
     DisplayU8G2_Init();
@@ -102,12 +99,14 @@ int main(void)
             uint32_t result = 0u;
             if (AppSensor_Step(&result, &st->sample)) {
                 st->sample_active = 0u;
+                /* 成功显示读数，失败显示占位符，两种情况都重画，
+                   免得传感器故障时屏幕停在旧值、看不出设备在跑。 */
                 if (result == 0u) {
                     st->temperature_tenths = st->sample.temperature_tenths;
                     st->humidity_tenths = st->sample.humidity_tenths;
-                    st->last_valid = 1u;
-                    st->display_pending = 1u;   /* 有新数据，触发重画 */
                 }
+                st->last_valid = (result == 0u) ? 1u : 0u;
+                st->display_pending = 1u;
             }
         }
 
@@ -139,19 +138,15 @@ int main(void)
             const size_t size = DisplayU8G2_ConvertMonoFrame();
             if (EPD_BeginFull(DisplayU8G2_GetFrame(), size) == EPD_OK) {
                 st->refresh_busy = 1u;
-                st->refresh_start = TMOS_GetSystemClock();
                 st->display_pending = 0u;
             }
         }
 
         /* 刷屏状态机：EPD 作业耗时数秒，期间帧缓冲不能改，但按键和采样继续。
-           每轮推进一步；结束或超时后释放标志，下一轮才允许画新帧。 */
-        if (st->refresh_busy) {
-            const epd_result_t result = EPD_Poll();
-            if (result == EPD_OK || result != EPD_BUSY ||
-                Board_ElapsedMs(st->refresh_start) > REFRESH_TIMEOUT_MS) {
-                st->refresh_busy = 0u;
-            }
+           每轮推进一步，直到作业结束。底层自带超时并会把作业置回完成态，
+           这里再加一层更短的超时会掐断推进、让作业卡死，所以不要重复设超时。 */
+        if (st->refresh_busy && EPD_Poll() == EPD_OK) {
+            st->refresh_busy = 0u;
         }
 
         /* 睡眠闸门：刷屏、采样、待画、按键期间禁止睡眠，

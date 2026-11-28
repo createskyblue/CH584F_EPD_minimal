@@ -81,8 +81,9 @@
 #ifndef TEM_SAMPLE
 #define TEM_SAMPLE                          TRUE
 #endif
+/* 不开射频，跳过 BLE 射频校准，省掉周期任务和相关功耗。 */
 #ifndef BLE_CALIBRATION_ENABLE
-#define BLE_CALIBRATION_ENABLE              TRUE
+#define BLE_CALIBRATION_ENABLE              FALSE
 #endif
 #ifndef BLE_CALIBRATION_PERIOD
 #define BLE_CALIBRATION_PERIOD              120000
