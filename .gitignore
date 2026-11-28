@@ -1,0 +1,16 @@
+.mrs/
+.calibrate
+/obj/
+tests/__pycache__/
+__pycache__/
+/private/
+
+# 构建与 AI 工具临时产物
+.tmp_*
+.codex.patch*
+nul
+*.log
+
+# 大体积视频不入库（文件保留在本地）
+*.mp4
+/video/
