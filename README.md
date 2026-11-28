@@ -51,7 +51,7 @@ TMOS 反过来：所有事件回调跑在同一个栈上，只有回调返回，
 命令行验证时用 MounRiver Studio3 自带的 GCC12。编译全部 `.c` 后链接，`libISP585.a` 提供 ROM 里的 Flash 命令，`libCH58xBLE_PERI.a` 提供 TMOS：
 
 ```bash
-GCC="/c/MounRiver/MounRiver_Studio3/resources/app/resources/win32/components/WCH/Toolchain/RISC-V Embedded GCC12/bin/riscv-wch-elf-gcc.exe"
+GCC="<MounRiver 安装目录>/resources/app/resources/win32/components/WCH/Toolchain/RISC-V Embedded GCC12/bin/riscv-wch-elf-gcc.exe"
 FLAGS="-march=rv32imc_zba_zbb_zbc_zbs_xw -mabi=ilp32 -mcmodel=medany -msmall-data-limit=8 -mno-save-restore -Os -fsigned-char -ffunction-sections -fdata-sections -fno-common -DU8G2_USE_LARGE_FONTS -std=gnu99 -c"
 INC="-I. -IStdPeriphDriver/inc -IRVMSIS -IHAL/inc -IAPP/inc -ILIB -ILIB/ssd1619a/include -ILIB/u8g2/include -ILIB/lwbtn/include"
 for f in src/*.c HAL/src/*.c APP/src/*.c StdPeriphDriver/*.c LIB/ssd1619a/src/*.c LIB/u8g2/src/*.c LIB/lwbtn/src/*.c; do
