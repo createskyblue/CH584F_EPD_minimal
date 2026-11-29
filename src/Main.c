@@ -170,9 +170,10 @@ int main(void)
             u8g2_SetFont(canvas, u8g2_font_ncenB14_tr);
             u8g2_DrawStr(canvas, 16, 110, l1);
             u8g2_DrawStr(canvas, 16, 160, l2);
-            u8g2_SendBuffer(canvas);
-
-            /* 全刷只登记作业便返回，真正推屏由下面的 EPD_Poll 逐步完成。 */
+            /* 不要调用 u8g2_SendBuffer()。本工程用纯内存 buffer 模式，
+               DrawStr 已经把像素写进 s_frame；SendBuffer 内部会走
+               u8x8_RefreshDisplay，而这里没有设置 display_cb，跳到空指针
+               会 HardFault 复位。推屏统一走下面的 ConvertMonoFrame + EPD。 */
             const size_t size = DisplayU8G2_ConvertMonoFrame();
             if (EPD_BeginFull(DisplayU8G2_GetFrame(), size) == EPD_OK) {
                 st->refresh_busy = 1u;
