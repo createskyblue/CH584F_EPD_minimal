@@ -6,6 +6,7 @@ extern "C" {
 #endif
 
 #include "CONFIG.h"
+#include "SLEEP.h"
 
 #define HAL_REG_INIT_EVENT  0x2000u
 #define HAL_TEST_EVENT      0x4000u
