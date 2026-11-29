@@ -65,6 +65,10 @@ __attribute__((aligned(4))) uint32_t MEM_BUF[BLE_MEMHEAP_SIZE / 4];
 #define TICK_PERIOD_MS     10000u
 #define TICK_EVT           0x0001u
 
+/* 固件编译时刻，屏幕第四行显示。字符串字面量由编译器在编译期拼接。 */
+#define BUILD_TIME_STRING  (__DATE__ " " __TIME__)
+#define CONTACT_EMAIL      "createskyblue@outlook.com"
+
 /* 应用状态集中在一个对象里，不再散落成一堆 static 变量。
    按键回调和 TMOS 事件回调的签名都不带 userdata，所以这一份状态必须是文件作用域；
    除它之外 main 内部全用局部指针访问。 */
@@ -151,25 +155,34 @@ int main(void)
         /* 画屏：只在有待画标志、且上一个刷屏作业已结束时进行。
            帧缓冲在作业跑完前不能改，所以这里必须先检查 refresh_busy。 */
         if (st->display_pending && !st->refresh_busy) {
-            char l1[32], l2[32];
+            /* 五行信息：温度、湿度、更新时间、编译时间、邮箱。
+               标签用英文，u8g2 默认字体不含中文字形。 */
+            char l1[48], l2[48], l3[48], l4[48], l5[48];
             if (st->last_valid) {
                 const int t = st->temperature_tenths;
                 const int h = st->humidity_tenths;
-                snprintf(l1, sizeof(l1), "%d.%dC  %d.%d%%RH",
-                         t / 10, t < 0 ? -t % 10 : t % 10,
+                snprintf(l1, sizeof(l1), "Temp: %d.%d C",
+                         t / 10, t < 0 ? -t % 10 : t % 10);
+                snprintf(l2, sizeof(l2), "Hum: %d.%d %%RH",
                          h / 10, h % 10);
             } else {
-                snprintf(l1, sizeof(l1), "--.-C  --.-%%RH");
+                snprintf(l1, sizeof(l1), "Temp: --.- C");
+                snprintf(l2, sizeof(l2), "Hum: --.- %%RH");
             }
-            /* RTC 睡眠期间一直在走，运行毫秒数包含睡眠时长。 */
-            snprintf(l2, sizeof(l2), "Uptime %lu ms",
+            /* 更新时间用运行毫秒数，RTC 睡眠期间一直在走，包含睡眠时长。 */
+            snprintf(l3, sizeof(l3), "Updated: %lu ms",
                      (unsigned long)Board_UptimeMs());
+            snprintf(l4, sizeof(l4), "Build: %s", BUILD_TIME_STRING);
+            snprintf(l5, sizeof(l5), "%s", CONTACT_EMAIL);
 
             u8g2_t *canvas = DisplayU8G2_GetCanvas();
             u8g2_ClearBuffer(canvas);
-            u8g2_SetFont(canvas, u8g2_font_ncenB14_tr);
-            u8g2_DrawStr(canvas, 16, 110, l1);
-            u8g2_DrawStr(canvas, 16, 160, l2);
+            u8g2_SetFont(canvas, u8g2_font_helvB12_tr);
+            u8g2_DrawStr(canvas, 16, 50, l1);
+            u8g2_DrawStr(canvas, 16, 95, l2);
+            u8g2_DrawStr(canvas, 16, 140, l3);
+            u8g2_DrawStr(canvas, 16, 185, l4);
+            u8g2_DrawStr(canvas, 16, 230, l5);
             /* 不要调用 u8g2_SendBuffer()。本工程用纯内存 buffer 模式，
                DrawStr 已经把像素写进 s_frame；SendBuffer 内部会走
                u8x8_RefreshDisplay，而这里没有设置 display_cb，跳到空指针
