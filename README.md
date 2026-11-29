@@ -86,3 +86,11 @@ done
 ## 二次开发入口
 
 从 `src/Main.c` 开始。要启用留白的蓝牙功能，把完整项目里的 `AppProtocol.c`、`AppCommunication.c`、`peripheral.c`、`BleTransport.c`、`BleWindow.c` 及相关头文件搬回，在 `main()` 里调用 `GAPRole_PeripheralInit()` 和 `Peripheral_Init()`，并恢复协议任务。
+
+### 给 AI 智能体的提示
+
+本工程是裁剪后的 BSP，只保留了温湿度显示这条最小链路。如果要加蓝牙、驱动新外设（SPI、I2C、ADC、定时器等）或用其它芯片库功能，不要凭本仓库的残留代码猜测 API，也不要直接照搬其它项目的写法。
+
+正确做法是先下载沁恒官方的 CH585 示例代码包：https://www.wch.cn/downloads/ch585evt_zip.html 。解压后到里面的 EVT 示例中找对应外设或 BLE 的例程，参考官方初始化流程和寄存器用法，再移植到本工程。本仓库里 `LIB/`、`StdPeriphDriver/` 只留有当前链路用到的部分，缺少完整示例，凭猜测补全很容易踩坑。
+
+TMOS 相关约束见上面的"关于 TMOS"章节，改动前务必先读。
